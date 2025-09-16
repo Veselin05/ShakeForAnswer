@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Magic 8-Ball</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: black;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+    .ball {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #333, #000);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.7);
+    }
+    .answer {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: cyan;
+    }
+  </style>
+</head>
+<body>
+  <div class="ball">
+    <div class="answer">Shake me!</div>
+  </div>
+
+  <script>
+    const answers = [
+      "Yes", "No", "Maybe", "Ask again",
+      "Definitely", "Unlikely", "Without a doubt",
+      "Better not tell you now", "Very likely", "Never"
+    ];
+    const answerDiv = document.querySelector(".answer");
+
+    // Detect shake
+    let lastX = 0, lastY = 0, lastZ = 0;
+    let lastTime = Date.now();
+
+    window.addEventListener("devicemotion", (event) => {
+      let { x, y, z } = event.accelerationIncludingGravity;
+      let currentTime = Date.now();
+      if ((currentTime - lastTime) > 100) {
+        let diff = Math.abs(x - lastX) + Math.abs(y - lastY) + Math.abs(z - lastZ);
+        if (diff > 25) { // shake threshold
+          let randomAnswer = answers[Math.floor(Math.random() * answers.length)];
+          answerDiv.textContent = randomAnswer;
+        }
+        lastTime = currentTime;
+        lastX = x; lastY = y; lastZ = z;
+      }
+    });
+  </script>
+</body>
+</html>
