@@ -6,6 +6,7 @@
   <style>
     body {
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       height: 100vh;
@@ -24,11 +25,21 @@
       text-align: center;
       padding: 20px;
       box-shadow: 0 0 30px rgba(0,0,0,0.7);
+      margin-bottom: 20px;
     }
     .answer {
       font-size: 1.2em;
       font-weight: bold;
       color: cyan;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      border: none;
+      border-radius: 8px;
+      background: cyan;
+      color: black;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -36,6 +47,7 @@
   <div class="ball">
     <div class="answer">Shake me!</div>
   </div>
+  <button id="start" style="display:none;">Enable Motion</button>
 
   <script>
     const answers = [
@@ -44,24 +56,44 @@
       "Better not tell you now", "Very likely", "Never"
     ];
     const answerDiv = document.querySelector(".answer");
+    const startBtn = document.getElementById("start");
 
-    // Detect shake
     let lastX = 0, lastY = 0, lastZ = 0;
     let lastTime = Date.now();
 
-    window.addEventListener("devicemotion", (event) => {
+    function handleMotion(event) {
       let { x, y, z } = event.accelerationIncludingGravity;
       let currentTime = Date.now();
       if ((currentTime - lastTime) > 100) {
         let diff = Math.abs(x - lastX) + Math.abs(y - lastY) + Math.abs(z - lastZ);
-        if (diff > 25) { // shake threshold
+        if (diff > 25) {    
           let randomAnswer = answers[Math.floor(Math.random() * answers.length)];
           answerDiv.textContent = randomAnswer;
         }
         lastTime = currentTime;
         lastX = x; lastY = y; lastZ = z;
       }
-    });
+    }
+
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isIOS && typeof DeviceMotionEvent.requestPermission === "function") {
+      startBtn.style.display = "block";
+      startBtn.addEventListener("click", () => {
+        DeviceMotionEvent.requestPermission()
+          .then(response => {
+            if (response === "granted") {
+              window.addEventListener("devicemotion", handleMotion);
+              startBtn.style.display = "none";
+            } else {
+              alert("Motion permission denied!");
+            }
+          })
+          .catch(console.error);
+      });
+    } else {
+      window.addEventListener("devicemotion", handleMotion);
+    }
   </script>
 </body>
 </html>
